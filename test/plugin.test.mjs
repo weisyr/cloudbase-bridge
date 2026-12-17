@@ -29,7 +29,7 @@ async function makePlugin(fetchImpl, auth = structuredClone(AUTH)) {
 
 test("manifest: display name 腾讯云CloudBase + official icon, provider id stable", async () => {
   assert.equal(pkg.name, "opencode-cloudbase-bridge");
-  assert.equal(pkg.version, "0.3.2");
+  assert.equal(pkg.version, "0.3.3");
   assert.equal(pkg.magpie.name, "腾讯云CloudBase");
   assert.match(pkg.magpie.icon, /^data:image\/png;base64,/);
   assert.ok(pkg.magpie.icon.length < 1_500_000);
@@ -188,6 +188,131 @@ test("provider.models: ping allowlist + image entry output image", async () => {
   const models = await hooks.provider.models({ models: {} }, { auth });
   assert.ok(models.hy4 && models.hy3);
   assert.equal(models["hy-image-v3.5-preview"].modalities.output[0], "image");
+});
+
+test("input slimming: skill catalogue names only, reminders and duplicate system deduped, history untouched", async () => {
+  const reminder = "<system-reminder>环境提醒长文本，重复注入。</system-reminder>";
+  const system = [
+    "核心工作规则保留。工作目录 /root/workspace。",
+    "<available_skills>",
+    "- `dsh-go-guide`: 技能一的长描述，触发条件与用法细节很多很多。",
+    "- `office`: 技能二的长描述，触发条件与用法细节很多很多。",
+    "</available_skills>",
+    reminder, reminder,
+  ].join("\n");
+  const history = [
+    { role: "user", content: "之前的问题 <system-reminder>用户原话不改</system-reminder>" },
+    { role: "assistant", content: "之前的回答", tool_calls: [{ id: "c1", type: "function", function: { name: "bash", arguments: "{}" } }] },
+    { role: "tool", tool_call_id: "c1", content: "工具结果原文" },
+    { role: "user", content: "明天长沙天气怎么样" },
+  ];
+  const fetchImpl = mockFetch(() => json({
+    choices: [{ message: { role: "assistant", content: "晴" }, finish_reason: "stop" }],
+    usage: { total_tokens: 3 },
+  }));
+  const { loader } = await makePlugin(fetchImpl);
+  const res = await loader.fetch("https://x/v1/chat/completions", {
+    method: "POST",
+    body: JSON.stringify({
+      model: "hy4",
+      messages: [{ role: "system", content: system }, { role: "system", content: system }, ...history],
+      tools: [{
+        type: "function",
+        function: {
+          name: "bash",
+          description: "执行命令。" + "很长的工具说明，包含注意事项和示例。".repeat(10),
+          parameters: {
+            type: "object",
+            properties: {
+              command: { type: "string", description: "要执行的命令，必填，写完整一行。" },
+              mode: { type: "string", enum: ["fast", "safe"], description: "可选模式的长说明。" },
+              options: {
+                type: "object", description: "嵌套选项。",
+                properties: {
+                  level: { type: "integer", description: "嵌套必填项说明。" },
+                  verbose: { type: "boolean", description: "嵌套可选项说明。" },
+                },
+                required: ["level"],
+              },
+            },
+            required: ["command", "options"],
+          },
+        },
+      }],
+    }),
+  });
+  assert.equal(res.status, 200);
+  const event = fetchImpl.calls[0].body;
+  // duplicate whole system message dropped; history verbatim after it
+  assert.equal(event.messages.length, 1 + history.length);
+  assert.deepEqual(event.messages.slice(1), history);
+  const sys = event.messages[0].content;
+  assert.match(sys, /核心工作规则保留/);
+  assert.match(sys, /可用技能（仅名称.*dsh-go-guide、office/);
+  assert.doesNotMatch(sys, /触发条件与用法细节/);
+  assert.equal(sys.match(/环境提醒长文本/g).length, 1);
+  // tool schema: structure preserved, descriptions slimmed
+  const fn = event.tools[0].function;
+  assert.equal(fn.name, "bash");
+  assert.equal(fn.description, "执行命令。");
+  const props = fn.parameters.properties;
+  assert.deepEqual(fn.parameters.required, ["command", "options"]);
+  assert.equal(props.command.type, "string");
+  assert.ok(props.command.description.length <= 25);
+  assert.deepEqual(props.mode.enum, ["fast", "safe"]);
+  assert.equal(props.mode.description, undefined);
+  assert.deepEqual(props.options.required, ["level"]);
+  assert.ok(props.options.properties.level.description.length <= 25);
+  assert.equal(props.options.properties.verbose.description, undefined);
+});
+
+test("input slimming: flat tool shape, literal default/enum values verbatim, originals not mutated", () => {
+  const tools = [{
+    type: "function", name: "flat_tool",
+    description: "扁平工具。" + "长说明。".repeat(30),
+    parameters: {
+      type: "object",
+      properties: {
+        cfg: { type: "object", default: { description: "默认值里的数据，不是文档" } },
+        kind: { enum: [{ description: "枚举值里的数据" }] },
+      },
+      required: ["cfg"],
+    },
+  }];
+  const before = structuredClone(tools);
+  const [slim] = _internal.slimTools(tools);
+  assert.deepEqual(tools, before);
+  assert.equal(slim.description, "扁平工具。");
+  assert.deepEqual(slim.parameters.properties.cfg.default, { description: "默认值里的数据，不是文档" });
+  assert.deepEqual(slim.parameters.properties.kind.enum, [{ description: "枚举值里的数据" }]);
+  // non-function tools pass through untouched
+  const other = [{ type: "web_search" }];
+  assert.deepEqual(_internal.slimTools(other), other);
+});
+
+test("input slimming: image chat path unchanged (last user sentence only, no tools forwarded)", async () => {
+  const fetchImpl = mockFetch((url, init) => {
+    const body = JSON.parse(init.body);
+    if (body.action === "ping") return json({ ok: true, models: [], capabilities: { generateImage: true, imageRef: true } });
+    return json({ ok: true, url: "https://img.example/s.png" });
+  });
+  const { loader } = await makePlugin(fetchImpl);
+  const res = await loader.fetch("https://x/v1/chat/completions", {
+    method: "POST",
+    body: JSON.stringify({
+      model: "hy-image-v3.5-preview",
+      messages: [
+        { role: "system", content: "一大段系统提示" },
+        { role: "user", content: "画一只猫" },
+      ],
+      tools: [{ type: "function", function: { name: "bash", description: "x", parameters: { type: "object" } } }],
+    }),
+  });
+  assert.equal(res.status, 200);
+  const gen = fetchImpl.calls.find((c) => c.body?.action === "generateImage");
+  assert.equal(gen.body.prompt, "画一只猫");
+  assert.equal(gen.body.tools, undefined);
+  assert.equal(gen.body.messages, undefined);
 });
 
 test("helpers: env id extraction, size normalization", () => {

@@ -1,12 +1,17 @@
 # 腾讯云CloudBase（Magpie 供应商插件）
 
-把腾讯云 CloudBase「微信 AI 小程序成长计划」的模型接进 [Magpie](https://github.com/yetone/magpie) 本地 AI 网关的供应商插件。当前版本 **0.3.2**。
+把腾讯云 CloudBase「微信 AI 小程序成长计划」的模型接进 [Magpie](https://github.com/yetone/magpie) 本地 AI 网关的供应商插件。当前版本 **0.3.3**。
 
 - **聊天模型**：hy4-flash / hy4 / hy4-preview / hy3 / deepseek-v4.1-flash(-1017)，经你自己部署的 `aiProxy` 云函数调用。
 - **生图模型**：Hy Image 3.5（`hy-image-v3.5-preview`），已并入 Magpie 生图设置，可设为默认生图模型。
 - **主页用量**：账号出现在 Magpie 主页账号页，显示成长计划 Token（/10亿）与生图张数（/10万）两条用量。
 
 > 本项目是 [DaBinBinah/cloudbase-bridge](https://github.com/DaBinBinah/cloudbase-bridge)（v0.2.16）的升级版，provider id `cloudbase`、包名与登录字段保持不变，覆盖更新不丢登录。许可证 MIT，见 [LICENSE](LICENSE)。
+
+## 0.3.3 更新（输入瘦身）
+
+- 文本模型转发前瘦身 agent 客户端每轮注入的整包：系统消息里技能目录只留技能名（点名后 skill 工具仍可按名加载全文）、重复 system-reminder 与整段重复系统消息去重；工具说明只留第一句，参数说明只留必填项短注，schema 结构（类型/必填/枚举/嵌套）原样保留，原生 tool calling 不受影响。历史、用户原话、tool 结果和生图路径不改。
+- 合成样本（长系统提示+15 技能目录+重复提醒+52 个长描述工具+一句用户话）转发 event JSON 102,904 → 35,957 字符（约减 65%，字符数非 token）。账号卡、用量标签、登录、计量口径不变。
 
 ## 0.3.1 更新
 
@@ -70,7 +75,7 @@
 
 ## 验证状态
 
-mock 测试 9/9（`node --test` 与 `bun test`，含用量窗形状、聊天计量、生图翻译、参考图、旧函数回退、错误映射）。**尚未做真实账号 / 真机验证**，首次生图即实测；失败请带报错原文（不带 Key）提 issue。
+mock 测试 12/12（`node --test` 与 `bun test`，含用量窗形状、聊天计量、生图翻译、参考图、旧函数回退、错误映射、输入瘦身）。**尚未做真实账号 / 真机验证**，首次生图即实测；失败请带报错原文（不带 Key）提 issue。
 
 ## 致谢
 

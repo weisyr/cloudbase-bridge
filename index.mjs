@@ -1,5 +1,5 @@
 /**
- * CloudBase Bridge 0.3.2 — Magpie provider plugin (upgraded build).
+ * CloudBase Bridge 0.3.3 — Magpie provider plugin (upgraded build).
  *
  * One provider ("cloudbase") for Tencent CloudBase growth-plan models:
  *  - Text chat via the user-deployed aiProxy cloud function
@@ -27,7 +27,7 @@
  * the growth-plan free pack (see README/NOTES).
  */
 
-export const PLUGIN_VERSION = "0.3.2";
+export const PLUGIN_VERSION = "0.3.3";
 const PROVIDER_ID = "cloudbase"; // internal id unchanged: existing login/models keep working
 const DISPLAY_NAME = "腾讯云CloudBase";
 const ICON = "data:image/png;base64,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"; // official icon: https://cloudbase.net/img/favicon.png
@@ -60,6 +60,128 @@ const IMAGE_ENTRY = {
 const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 const num = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0);
 const trunc = (s, n) => (s.length <= n ? s : s.slice(0, n) + "…");
+
+/* ---- input slimming (v0.3.3) ----
+ * DSH assembles a huge injected preamble every turn (full skill
+ * catalogue, repeated system-reminder blocks, ~52 tools with long
+ * descriptions) and the text path used to forward it verbatim, so one
+ * short user sentence counted as tens of thousands of input chars
+ * against the growth-plan Token pack. Slim only the recognised
+ * injected parts, same approach as the Muse plugin v0.2.14:
+ * - system/developer messages: skill catalogue keeps names only (the
+ *   skill tool loads full text on demand when the user names one),
+ *   duplicate system-reminder blocks and whole duplicate system
+ *   messages are dropped after the first copy. Core rules, AGENTS
+ *   text and workspace/session info stay untouched.
+ * - tools: description keeps the first sentence (<=70 chars);
+ *   parameter descriptions are dropped except a short gloss on
+ *   required params. Schema structure (type/properties/required/
+ *   enum/nesting) is preserved exactly, so native tool calling and
+ *   argument construction are unaffected.
+ * History, the user's own words and tool results are never touched;
+ * the image path does not go through here at all. */
+const TOOL_DESC_CHARS = 70;
+const PARAM_DESC_CHARS = 24;
+
+function shortDesc(text, limit) {
+  const value = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (value.length <= limit) return value;
+  const sentence = /^[^。！？.!?]{4,}?[。！？.!?]/.exec(value)?.[0];
+  if (sentence && sentence.length <= limit) return sentence;
+  return value.slice(0, limit) + "…";
+}
+
+function slimInjectedText(text, seenReminders) {
+  let value = String(text ?? "");
+  value = value.replace(/<available_skills>([\s\S]*?)<\/available_skills>/g, (_m, inner) => {
+    const names = [];
+    for (const line of inner.split("\n")) {
+      const hit = /^\s*-\s*`?([A-Za-z0-9][\w-]*)`?\s*:/.exec(line);
+      if (hit && !names.includes(hit[1])) names.push(hit[1]);
+    }
+    return names.length
+      ? `可用技能（仅名称，详情已省略；需要时用 skill 工具按名加载）：${names.join("、")}`
+      : "（技能目录已省略）";
+  });
+  value = value.replace(/<system-reminder>([\s\S]*?)<\/system-reminder>/g, (whole) => {
+    const key = whole.replace(/\s+/g, " ").trim();
+    if (seenReminders.has(key)) return "（重复的环境提醒已省略）";
+    seenReminders.add(key);
+    return whole;
+  });
+  return value;
+}
+
+function slimMessages(messages) {
+  if (!Array.isArray(messages)) return messages;
+  const seenReminders = new Set();
+  const seenSystem = new Set();
+  const out = [];
+  for (const message of messages) {
+    const role = isObj(message) ? String(message.role ?? "").trim().toLowerCase() : "";
+    if (role !== "system" && role !== "developer") { out.push(message); continue; }
+    // Judge duplicates on the pre-slim text: after slimming, a second
+    // copy differs from the first (its reminders became placeholders).
+    const key = `${role}\n${JSON.stringify(message.content)}`;
+    if (seenSystem.has(key)) continue; // whole duplicate system message
+    seenSystem.add(key);
+    let content = message.content;
+    if (typeof content === "string") {
+      content = slimInjectedText(content, seenReminders);
+    } else if (Array.isArray(content)) {
+      content = content.map((part) => {
+        if (isObj(part) && (part.type === "text" || part.type === "input_text") && typeof part.text === "string")
+          return { ...part, text: slimInjectedText(part.text, seenReminders) };
+        return part;
+      });
+    }
+    out.push(content === message.content ? message : { ...message, content });
+  }
+  return out;
+}
+
+// Deep-copy a JSON Schema, dropping parameter descriptions except a
+// short gloss where keepDesc (a required property). Every structural
+// field is preserved; recursion follows properties/items/combinators
+// and any other nested schema position generically.
+function slimSchema(node, keepDesc = false, depth = 0) {
+  if (Array.isArray(node)) return node.map((v) => slimSchema(v, false, depth + 1));
+  if (!isObj(node) || depth > 16) return node;
+  const required = new Set(Array.isArray(node.required) ? node.required : []);
+  const out = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "description" && typeof value === "string") {
+      if (keepDesc && value.trim()) out.description = shortDesc(value, PARAM_DESC_CHARS);
+      continue;
+    }
+    // Literal values, not schemas: keep verbatim (a "description" key
+    // inside a default/enum value is data, not documentation).
+    if (key === "enum" || key === "const" || key === "default" || key === "examples" || key === "example") {
+      out[key] = value;
+      continue;
+    }
+    if (key === "properties" && isObj(value)) {
+      out.properties = Object.fromEntries(Object.entries(value)
+        .map(([name, spec]) => [name, slimSchema(spec, required.has(name), depth + 1)]));
+      continue;
+    }
+    out[key] = slimSchema(value, false, depth + 1);
+  }
+  return out;
+}
+
+function slimTools(tools) {
+  if (!Array.isArray(tools)) return tools;
+  return tools.map((tool) => {
+    if (!isObj(tool) || (tool.type !== undefined && tool.type !== "function")) return tool;
+    const fn = isObj(tool.function) ? tool.function : tool;
+    if (typeof fn.name !== "string" || !fn.name) return tool;
+    const slimFn = { ...fn };
+    if (typeof fn.description === "string") slimFn.description = shortDesc(fn.description, TOOL_DESC_CHARS);
+    if (fn.parameters !== undefined) slimFn.parameters = slimSchema(fn.parameters);
+    return fn === tool ? slimFn : { ...tool, function: slimFn };
+  });
+}
 
 function modelEntry(spec) {
   return {
@@ -488,7 +610,7 @@ export const CloudbaseBridge = async (input = {}, options = {}) => {
     if (!Object.hasOwn(CATALOG, model))
       return errRes(404, `模型 "${trunc(model, 64)}" 不在腾讯云CloudBase目录中。已知模型：${Object.keys(CATALOG).join(", ")}。`, "MODEL_NOT_ALLOWED");
 
-    const event = { action: "chat", model, messages: body.messages };
+    const event = { action: "chat", model, messages: slimMessages(body.messages) };
     if (body.reasoning_effort != null) event.reasoning_effort = body.reasoning_effort;
     if (body.thinking != null) event.thinking = body.thinking;
     if (typeof body.temperature === "number") event.temperature = body.temperature;
@@ -496,7 +618,7 @@ export const CloudbaseBridge = async (input = {}, options = {}) => {
     const maxTokens = typeof body.max_completion_tokens === "number" ? body.max_completion_tokens : body.max_tokens;
     if (Number.isInteger(maxTokens) && maxTokens > 0) event.maxTokens = maxTokens;
     if (Array.isArray(body.tools) && body.tools.length) {
-      event.tools = body.tools;
+      event.tools = slimTools(body.tools);
       if (body.tool_choice != null) event.toolChoice = body.tool_choice;
     }
     if (new TextEncoder().encode(JSON.stringify(event)).byteLength > MAX_EVENT_BYTES)
@@ -652,5 +774,6 @@ export const CloudbaseBridge = async (input = {}, options = {}) => {
 export const _internal = {
   PLUGIN_VERSION, PROVIDER_ID, IMAGE_MODEL, CATALOG, IMAGE_ENTRY,
   extractEnvId, normalizeModel, normalizeSize, usageWindows, localUsageOf, resolveCfg, displayAccountName,
+  slimMessages, slimTools, slimSchema,
 };
 export default CloudbaseBridge;

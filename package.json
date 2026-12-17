@@ -1,6 +1,6 @@
 {
   "name": "opencode-cloudbase-bridge",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Magpie provider plugin for Tencent CloudBase growth-plan models: chat via aiProxy cloud function, Hy Image 3.5 image generation, local usage metering on the home account page",
   "type": "module",
   "main": "./index.mjs",
@@ -25,7 +25,7 @@
     "provider"
   ],
   "license": "MIT",
-  "author": "DaBinBinah (original); 0.3.2 upgrade build",
+  "author": "DaBinBinah (original); 0.3.3 upgrade build",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/weisyr/cloudbase-bridge.git"
