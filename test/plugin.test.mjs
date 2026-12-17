@@ -29,7 +29,7 @@ async function makePlugin(fetchImpl, auth = structuredClone(AUTH)) {
 
 test("manifest: display name 腾讯云CloudBase + official icon, provider id stable", async () => {
   assert.equal(pkg.name, "opencode-cloudbase-bridge");
-  assert.equal(pkg.version, "0.3.1");
+  assert.equal(pkg.version, "0.3.2");
   assert.equal(pkg.magpie.name, "腾讯云CloudBase");
   assert.match(pkg.magpie.icon, /^data:image\/png;base64,/);
   assert.ok(pkg.magpie.icon.length < 1_500_000);
@@ -64,8 +64,8 @@ test("usage hook: home account windows, local estimate labelled, expiry", async 
   assert.ok(Math.abs(tok.used - 0.1123456) < 1e-9);
   assert.equal(img.amount, 10);
   assert.equal(img.limit, 100_000);
-  assert.equal(tok.name, "成长计划 Token（本地估算）");
-  assert.equal(img.name, "生图张数（本地估算）");
+  assert.equal(tok.name, "成长计划 Token");
+  assert.equal(img.name, "生图张数");
 });
 
 test("chat: aiProxy event, usage metering persisted to auth metadata", async () => {
