@@ -29,7 +29,7 @@ async function makePlugin(fetchImpl, auth = structuredClone(AUTH)) {
 
 test("manifest: display name 腾讯云CloudBase + official icon, provider id stable", async () => {
   assert.equal(pkg.name, "opencode-cloudbase-bridge");
-  assert.equal(pkg.version, "0.3.0");
+  assert.equal(pkg.version, "0.3.1");
   assert.equal(pkg.magpie.name, "腾讯云CloudBase");
   assert.match(pkg.magpie.icon, /^data:image\/png;base64,/);
   assert.ok(pkg.magpie.icon.length < 1_500_000);
@@ -53,18 +53,19 @@ test("usage hook: home account windows, local estimate labelled, expiry", async 
   const { hooks } = await makePlugin(mockFetch(() => json({})), auth);
   const u = await hooks.auth.usage(async () => auth);
   assert.equal(u.plan, "微信 AI 小程序成长计划");
-  assert.equal(u.user, "cloud1-test123");
+  assert.equal(u.user, "cloud1"); // display: only part before "-"
   assert.equal(u.signIn, "kept");
   assert.match(u.until, /^2027-06-18/);
-  const [tok, img, note] = u.windows;
+  assert.equal(u.windows.length, 2); // no bottom note window
+  const [tok, img] = u.windows;
   assert.equal(tok.amount, 1123456);
   assert.equal(tok.limit, 1_000_000_000);
   assert.equal(tok.unit, "词元");
   assert.ok(Math.abs(tok.used - 0.1123456) < 1e-9);
   assert.equal(img.amount, 10);
   assert.equal(img.limit, 100_000);
-  assert.match(note.display, /非官方余额/);
-  assert.match(note.display, /2 次请求未计量/);
+  assert.equal(tok.name, "成长计划 Token（本地估算）");
+  assert.equal(img.name, "生图张数（本地估算）");
 });
 
 test("chat: aiProxy event, usage metering persisted to auth metadata", async () => {
@@ -196,4 +197,6 @@ test("helpers: env id extraction, size normalization", () => {
   assert.equal(_internal.normalizeSize("16:9"), "1024x576");
   assert.equal(_internal.normalizeSize("2K"), "2048x2048");
   assert.equal(_internal.normalizeSize("auto"), null);
+  assert.equal(_internal.displayAccountName("abc01-xyz789"), "abc01");
+  assert.equal(_internal.displayAccountName("nodash"), "nodash");
 });

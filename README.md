@@ -1,12 +1,17 @@
 # 腾讯云CloudBase（Magpie 供应商插件）
 
-把腾讯云 CloudBase「微信 AI 小程序成长计划」的模型接进 [Magpie](https://github.com/yetone/magpie) 本地 AI 网关的供应商插件。当前版本 **0.3.0**。
+把腾讯云 CloudBase「微信 AI 小程序成长计划」的模型接进 [Magpie](https://github.com/yetone/magpie) 本地 AI 网关的供应商插件。当前版本 **0.3.1**。
 
 - **聊天模型**：hy4-flash / hy4 / hy4-preview / hy3 / deepseek-v4.1-flash(-1017)，经你自己部署的 `aiProxy` 云函数调用。
 - **生图模型**：Hy Image 3.5（`hy-image-v3.5-preview`），已并入 Magpie 生图设置，可设为默认生图模型。
 - **主页用量**：账号出现在 Magpie 主页账号页，显示成长计划 Token（/10亿）与生图张数（/10万）两条用量。
 
 > 本项目是 [DaBinBinah/cloudbase-bridge](https://github.com/DaBinBinah/cloudbase-bridge)（v0.2.16）的升级版，provider id `cloudbase`、包名与登录字段保持不变，覆盖更新不丢登录。许可证 MIT，见 [LICENSE](LICENSE)。
+
+## 0.3.1 更新
+
+- 主页账号名只显示环境 ID 中「-」前面的部分（内部调用仍用完整环境 ID）。
+- 去掉用量卡底部「插件本地累计…」说明窗，只保留 Token 与生图张数两条「本地估算」用量。
 
 ## 安装
 
@@ -38,9 +43,9 @@
 
 原版只有 config / auth(loader) / provider.models 三个钩子，**没有 `auth.usage`**，而 Magpie 核心账号卡的第一道门就是用量钩子存在且已登录，缺了整家供应商不在主页账号页出现。
 
-0.3.0 新增 `auth.usage`：套餐名「微信 AI 小程序成长计划」、账号标识为环境 ID、显示到期日，以及 Token（/10亿）和生图张数（/10万）两条用量窗，形状与 Magpie 其他供应商插件一致。
+0.3.0 新增 `auth.usage`：套餐名「微信 AI 小程序成长计划」、账号名只显示环境 ID 中「-」前面的部分、显示到期日，以及 Token（/10亿）和生图张数（/10万）两条用量窗，形状与 Magpie 其他供应商插件一致。
 
-**口径必须说清**：CloudBase 没有能用 API Key 查询成长包余额的接口，所以用量是**插件本地计量（估算）**——聊天响应里的 usage 累计 + 生图成功张数，持久化在账号 metadata 里，界面明示「本地估算、非官方余额」。登录时可填到期日与控制台已用量校准值来对齐。官方用量以 CloudBase 控制台 / 微信开发者工具「云开发 → AI」为准。
+**口径必须说清**：CloudBase 没有能用 API Key 查询成长包余额的接口，所以用量是**插件本地计量（估算）**——聊天响应里的 usage 累计 + 生图成功张数，持久化在账号 metadata 里，两条用量标题明示「本地估算」。登录时可填到期日与控制台已用量校准值来对齐。官方用量以 CloudBase 控制台 / 微信开发者工具「云开发 → AI」为准。
 
 ### 3. 显示名与图标
 
