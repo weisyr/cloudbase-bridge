@@ -1,0 +1,10 @@
+{
+  "name": "generateImage",
+  "version": "2.0.0",
+  "description": "Legacy standalone Hy Image function for the 腾讯云CloudBase Magpie plugin",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^3.16.0"
+  }
+}
